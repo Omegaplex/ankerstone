@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 public record ArcTiming(long selectionStep, long geometryStep) {
     public static ArcTiming at(

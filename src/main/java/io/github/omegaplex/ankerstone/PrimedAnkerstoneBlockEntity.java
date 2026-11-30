@@ -16,12 +16,14 @@ import net.minecraft.sounds.SoundSource;
 
 public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
     public static final int COUNTDOWN_TICKS = 140;
+    public static final int MAX_START_DELAY_TICKS = 20;
     public static final int EXPANSION_TICKS = 4;
     public static final int HOLD_TICKS = 4;
     public static final int COLLAPSE_TICKS = 6;
     public static final int FINALE_TICKS = EXPANSION_TICKS + HOLD_TICKS + COLLAPSE_TICKS + 1;
 
     private int remainingTicks = COUNTDOWN_TICKS;
+    private int startDelayTicks;
     private int finaleTicks;
 
     public int finaleTicks() {
@@ -40,11 +42,34 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
         return remainingTicks;
     }
 
+    public int startDelayTicks() {
+        return startDelayTicks;
+    }
+
+    void staggerFrom(net.minecraft.world.phys.Vec3 explosionCenter) {
+        double distance = net.minecraft.world.phys.Vec3.atCenterOf(getBlockPos())
+                .distanceTo(explosionCenter);
+        startDelayTicks = (int) Math.min(MAX_START_DELAY_TICKS,
+                Math.ceil(distance * 2));
+        setChanged();
+    }
+
     private long visualSyncGameTime;
 
     public static void serverTick(
             ServerLevel level, BlockPos pos, BlockState state,
             PrimedAnkerstoneBlockEntity primed) {
+        if (level.getBlockEntity(pos) == primed) {
+            ChunkTickets.keepBreachTicking(level, pos);
+        }
+        if (primed.startDelayTicks > 0) {
+            primed.startDelayTicks--;
+            primed.setChanged();
+            if (primed.startDelayTicks == 0) {
+                level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+            }
+            return;
+        }
         if (primed.remainingTicks > 0) {
             if (primed.remainingTicks == COUNTDOWN_TICKS) {
                 level.playSound(null, pos, ModSounds.BREACH_WARNING,
@@ -52,7 +77,7 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
             }
             primed.remainingTicks--;
             if (primed.remainingTicks == 0) {
-                primed.emitFinale(level, pos, false);
+                emitFinale(level, pos, false);
             }
             primed.setChanged();
             if (primed.remainingTicks % 5 == 0) {
@@ -61,7 +86,7 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
         } else if (primed.finaleTicks < FINALE_TICKS) {
             primed.finaleTicks++;
             if (primed.finaleTicks == EXPANSION_TICKS + HOLD_TICKS) {
-                primed.emitFinale(level, pos, true);
+                emitFinale(level, pos, true);
             }
             primed.setChanged();
             if (primed.finaleTicks == EXPANSION_TICKS + HOLD_TICKS || primed.readyToDetonate()) {
@@ -73,28 +98,17 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
         if (primed.readyToDetonate() && level.getBlockEntity(pos) == primed
                 && level.getBlockState(pos).is(ModBlocks.PRIMED_ANKERSTONE)) {
             if (level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)) {
+                ModAdvancements.onContainmentDetonated(level, pos);
                 level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5,
                         pos.getZ() + 0.5, 8.0F, Level.ExplosionInteraction.BLOCK);
             }
         }
     }
 
-    private void emitFinale(ServerLevel level, BlockPos pos, boolean inward) {
-        int count = 256;
-        // Both phases use the same shell positions, including across a reload.
-        double phase = (pos.asLong() & 1023) * (Math.PI * 2 / 1024);
-        // Evenly cover a sphere without rejection sampling or per-frame work.
-        for (int i = 0; i < count; i++) {
-            double y = 1 - 2 * (i + 0.5) / count;
-            double ring = Math.sqrt(1 - y * y);
-            double angle = phase + i * Math.PI * (3 - Math.sqrt(5));
-            double radius = 2.25;
-            level.sendParticles(inward ? ModParticles.BREACH_INWARD
-                            : ModParticles.BREACH_OUTWARD,
-                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    0, Math.cos(angle) * ring * radius, y * radius,
-                    Math.sin(angle) * ring * radius, 1);
-        }
+    private static void emitFinale(ServerLevel level, BlockPos pos, boolean inward) {
+        level.sendParticles(inward ? ModParticles.BREACH_COLLAPSE : ModParticles.BREACH_EXPAND,
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                0, 0, 0, 0, 0);
     }
 
     @Override
@@ -111,6 +125,7 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("RemainingTicks", remainingTicks);
+        output.putInt("StartDelayTicks", startDelayTicks);
         output.putInt("FinaleTicks", finaleTicks);
     }
 
@@ -120,6 +135,10 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
         remainingTicks = Math.clamp(
                 input.getIntOr("RemainingTicks", COUNTDOWN_TICKS),
                 0, COUNTDOWN_TICKS);
+        startDelayTicks = remainingTicks == COUNTDOWN_TICKS
+                ? Math.clamp(input.getIntOr("StartDelayTicks", 0),
+                        0, MAX_START_DELAY_TICKS)
+                : 0;
         finaleTicks = remainingTicks == 0
                 ? Math.clamp(input.getIntOr("FinaleTicks", 0), 0, FINALE_TICKS)
                 : 0;
@@ -132,18 +151,21 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
     public void setLevel(Level level) {
         super.setLevel(level);
         visualSyncGameTime = level.getGameTime();
+        if (level instanceof ServerLevel serverLevel) {
+            ChunkTickets.keepBreachTicking(serverLevel, getBlockPos());
+        }
     }
 
     public float visualElapsedTicks(float partialTick) {
         if (level == null) {
-            return COUNTDOWN_TICKS - remainingTicks;
+            return COUNTDOWN_TICKS - remainingTicks - startDelayTicks;
         }
 
         double sinceSync = Math.max(
                 0, level.getGameTime() - visualSyncGameTime + partialTick);
         return (float) Math.clamp(
-                COUNTDOWN_TICKS - remainingTicks + sinceSync,
-                0, COUNTDOWN_TICKS);
+                COUNTDOWN_TICKS - remainingTicks - startDelayTicks + sinceSync,
+                -MAX_START_DELAY_TICKS, COUNTDOWN_TICKS);
     }
 
     public float visualFinaleTicks(float partialTick) {

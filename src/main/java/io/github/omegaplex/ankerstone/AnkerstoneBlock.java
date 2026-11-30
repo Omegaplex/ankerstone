@@ -16,6 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.level.Explosion;
+import java.util.LinkedHashMap;
+import java.util.List;
 
 public class AnkerstoneBlock extends Block {
     public static final EnumProperty<AnkerstoneMode> MODE = EnumProperty.create("mode", AnkerstoneMode.class);
@@ -243,6 +246,62 @@ public class AnkerstoneBlock extends Block {
             }
 
             level.addParticle(ParticleTypes.REVERSE_PORTAL, x, y, z, xSpeed, ySpeed, zSpeed);
+        }
+    }
+
+    private static boolean allowsBreach(ServerLevel level, Explosion explosion) {
+        if (!level.getGameRules().get(ModGameRules.CONTAINMENT_BREACH)) {
+            return false;
+        }
+
+        return switch (explosion.getBlockInteraction()) {
+            case DESTROY, DESTROY_WITH_DECAY -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isActiveAnkerstone(BlockState state) {
+        return state.is(ModBlocks.ANKERSTONE) && state.getValue(MODE) != AnkerstoneMode.OFF;
+    }
+
+    static boolean primeFromExplosionHit(
+            ServerLevel level, BlockPos pos,
+            BlockState hitState, Explosion explosion) {
+        if (!isActiveAnkerstone(hitState) || !allowsBreach(level, explosion)
+                || !level.getBlockState(pos).is(ModBlocks.ANKERSTONE)) {
+            return false;
+        }
+
+        ChunkTickets.keepBreachTicking(level, pos);
+        var primedState = ModBlocks.PRIMED_ANKERSTONE.defaultBlockState()
+                .setValue(MODE, hitState.getValue(MODE));
+        boolean replaced = level.setBlock(pos, primedState, Block.UPDATE_ALL);
+        if (replaced && level.getBlockEntity(pos) instanceof PrimedAnkerstoneBlockEntity primed) {
+            primed.staggerFrom(explosion.center());
+            level.sendBlockUpdated(pos, primedState, primedState, Block.UPDATE_CLIENTS);
+        }
+        if (!replaced) {
+            ChunkTickets.releaseBreachTicketIfUnused(level, pos);
+        }
+        return replaced;
+    }
+
+    public static void primeExplosionHits(
+            ServerLevel level, List<BlockPos> positions, Explosion explosion) {
+        if (!allowsBreach(level, explosion)) {
+            return;
+        }
+        var candidates = new LinkedHashMap<BlockPos, BlockState>();
+        for (var pos : positions) {
+            var state = level.getBlockState(pos);
+            if (isActiveAnkerstone(state)) {
+                candidates.put(pos.immutable(), state);
+            }
+        }
+
+        for (var entry : candidates.entrySet()) {
+            primeFromExplosionHit(
+                    level, entry.getKey(), entry.getValue(), explosion);
         }
     }
 }

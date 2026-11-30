@@ -11,6 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import java.util.function.BiConsumer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
 
 public final class PrimedAnkerstoneBlock extends BaseEntityBlock {
     public PrimedAnkerstoneBlock(Properties properties) {
@@ -47,5 +50,21 @@ public final class PrimedAnkerstoneBlock extends BaseEntityBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level,
+            BlockPos pos, boolean movedByPiston) {
+        ChunkTickets.releaseBreachTicketIfUnused(level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+
+    @Override
+    protected void onExplosionHit(
+            BlockState state, ServerLevel level, BlockPos pos,
+            Explosion explosion,
+            BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        // An existing breach continues without destruction or countdown reset.
     }
 }

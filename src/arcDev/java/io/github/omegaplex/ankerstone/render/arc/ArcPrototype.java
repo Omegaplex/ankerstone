@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,20 +21,21 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 /**
  * Development controls only; never changes blocks, redstone, or chunk tickets.
  */
-public final class ArcPrototype {
+public final class ArcPrototype implements net.fabricmc.api.ClientModInitializer {
     private static final int MAX_POSITIONS = 8;
     private static final Map<BlockPos, ArcInstance> INSTANCES = new LinkedHashMap<>();
     private static ClientLevel selectedLevel;
 
-    private ArcPrototype() {
+    public ArcPrototype() {
     }
 
-    public static void initialize() {
+    @Override
+    public void onInitializeClient() {
         if (!FabricLoader.getInstance().isDevelopmentEnvironment()) {
             return;
         }
 
-        ArcRenderer.initialize();
+        ArcWorkbenchRenderer.initialize();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
             var root = literal("ankerstonearcs")
@@ -115,7 +116,12 @@ public final class ArcPrototype {
             source.sendError(Component.literal("Eight positions maximum; use /ankerstonearcs stop to clear."));
             return 0;
         }
-        INSTANCES.put(position, new ArcInstance(position.asLong(), System.nanoTime()));
+        INSTANCES.put(position, new ArcInstance(position.asLong(), System.nanoTime(),
+                ArcIntensity.at(ArcOption.INTENSITY.value(),
+                        (int) ArcOption.SELECTION_MS.value(),
+                        (int) ArcOption.REFRESH_MS.value(),
+                        (int) ArcOption.QUIET_MS.value()),
+                (int) ArcOption.BURST_MS.value()));
         source.sendFeedback(Component.literal("Selected " + position.toShortString()
                 + ". Inspect the selected gem or recess region."));
         return 1;

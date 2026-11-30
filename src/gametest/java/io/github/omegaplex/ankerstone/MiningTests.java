@@ -5,15 +5,38 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MiningTests {
+    @GameTest
+    public void survivalCannotBreakPrimedAnkerstone(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var miner = helper.makeMockPlayer(GameType.SURVIVAL);
+        miner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+        for (var mode : List.of(AnkerstoneMode.SINGLE, AnkerstoneMode.WIDE)) {
+            var primed = ModBlocks.PRIMED_ANKERSTONE.defaultBlockState()
+                    .setValue(AnkerstoneBlock.MODE, mode);
+            helper.assertTrue(primed.getDestroyProgress(miner, level, pos) == 0,
+                    "Survival mining must make no progress against a primed Ankerstone");
+            helper.assertTrue(primed.is(BlockTags.WITHER_IMMUNE) && primed.is(BlockTags.DRAGON_IMMUNE),
+                    "Boss block destruction must not interrupt a primed breach");
+        }
+        helper.assertTrue(ModBlocks.ANKERSTONE.defaultBlockState()
+                        .getDestroyProgress(miner, level, pos) > 0,
+                "Ordinary Ankerstones must remain mineable");
+        helper.succeed();
+    }
+
     @GameTest
     public void toolsRespectMiningTiers(GameTestHelper helper) {
         for (Block block : List.of(

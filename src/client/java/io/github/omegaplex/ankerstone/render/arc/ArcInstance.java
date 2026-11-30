@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 import java.util.SplittableRandom;
 
@@ -16,16 +16,6 @@ final class ArcInstance {
     private int pendingQuietMillis;
 
     private final ArcSlot[] slots = new ArcSlot[32];
-
-    ArcInstance(long seed, long startedNanos) {
-        this(seed, startedNanos,
-                ArcIntensity.at(
-                        ArcOption.INTENSITY.value(),
-                        (int) ArcOption.SELECTION_MS.value(),
-                        (int) ArcOption.REFRESH_MS.value(),
-                        (int) ArcOption.QUIET_MS.value()),
-                (int) ArcOption.BURST_MS.value());
-    }
 
     ArcInstance(long seed, long startedNanos,
             ArcIntensity initial, int burstMillis) {

@@ -1,9 +1,9 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 import java.util.Locale;
 
 /**
- * Bounded, session-only tuning; these values never enter the player's saved
+ * Development-only, session-only tuning; these values never enter the player's saved
  * settings.
  */
 public enum ArcOption {

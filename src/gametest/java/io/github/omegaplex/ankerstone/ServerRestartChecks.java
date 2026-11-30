@@ -43,6 +43,11 @@ public class ServerRestartChecks implements ModInitializer {
     private static final int SETTLE_TICKS = 400;
     private static final int OBSERVE_TICKS = 1200;
     private static final BlockPos STALE_OWNER = new BlockPos(12056, 200, 10008);
+    private static final BlockPos BREACH_RESTART = new BlockPos(14088, 200, 14088);
+    private PrimedAnkerstoneBlockEntity restoredBreach;
+    private int previousBreachRemaining;
+    private boolean breachProgressed;
+    private boolean breachComplete;
     private final String phase = System.getProperty("ankerstone.restart.phase");
     private final String run = System.getProperty("ankerstone.restart.run");
     private final String process = UUID.randomUUID().toString();
@@ -184,6 +189,15 @@ public class ServerRestartChecks implements ModInitializer {
                     "Stale restart fixture must contain air");
             OwnerData.get(level).addOwner(STALE_OWNER, AnkerstoneMode.SINGLE);
 
+            level.getChunkAt(BREACH_RESTART);
+            level.setBlock(BREACH_RESTART,
+                    ModBlocks.PRIMED_ANKERSTONE.defaultBlockState(),
+                    Block.UPDATE_ALL);
+            var breach = (PrimedAnkerstoneBlockEntity) level.getBlockEntity(BREACH_RESTART);
+            require(breach != null, "Restart fixture must create a primed entity");
+            baseline.setProperty("breach.remaining",
+                    Integer.toString(breach.remainingTicks()));
+
             writeBaseline();
             finish(server, null);
         }
@@ -191,10 +205,13 @@ public class ServerRestartChecks implements ModInitializer {
 
     private void restore(MinecraftServer server)
             throws IOException, CommandSyntaxException {
+        observeRestoredBreach(server);
         if (step == 0) {
             assertNegativeFixtures(server);
             if (ticks < SETTLE_TICKS + OBSERVE_TICKS || !activeProgressed(server, OBSERVE_TICKS))
                 return;
+            require(breachComplete,
+                    "The restored breach must finish without player loading");
             credits.activateAndDeliver(server, baseline);
             for (Fixture fixture : fixtures) {
                 if (!fixture.negative) {
@@ -224,6 +241,23 @@ public class ServerRestartChecks implements ModInitializer {
     }
 
     private void released(MinecraftServer server) {
+        var breachLevel = server.overworld();
+        var breachChunk = ChunkPos.containing(BREACH_RESTART);
+        var breachStorage = breachLevel.getChunkSource().getDataStorage()
+                .computeIfAbsent(TicketStorage.TYPE);
+        require(breachStorage.getTickets(breachChunk.pack()).stream()
+                        .noneMatch(ticket -> ticket.getType() == ChunkTickets.BREACH_TICKET),
+                "Detonated breach ticket returned after restart");
+        require(OwnerData.get(breachLevel).getOwnerMode(BREACH_RESTART) == null,
+                "Detonated breach returned as a saved normal owner");
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                var chunk = new ChunkPos(breachChunk.x() + dx, breachChunk.z() + dz);
+                require(breachLevel.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null
+                                && !breachLevel.areEntitiesLoaded(chunk.pack()),
+                        "Detonated breach footprint loaded again after restart: " + chunk);
+            }
+        }
         require(staleOwnerReleased(server),
                 "Stale owner, ticket, or loaded chunks returned after restart");
         for (Fixture fixture : fixtures) {
@@ -507,6 +541,49 @@ public class ServerRestartChecks implements ModInitializer {
                 }
             }
             return true;
+        }
+    }
+
+    private void observeRestoredBreach(MinecraftServer server) {
+        if (breachComplete) {
+            return;
+        }
+        var level = server.overworld();
+        var center = ChunkPos.containing(BREACH_RESTART);
+        var chunk = level.getChunkSource().getChunkNow(center.x(), center.z());
+        var storage = level.getChunkSource().getDataStorage()
+                .computeIfAbsent(TicketStorage.TYPE);
+
+        if (restoredBreach == null) {
+            if (chunk == null) {
+                return;
+            }
+            require(chunk.getBlockEntity(BREACH_RESTART) instanceof PrimedAnkerstoneBlockEntity,
+                    "Persisted breach ticket must load the saved primed entity");
+            restoredBreach = (PrimedAnkerstoneBlockEntity) chunk.getBlockEntity(BREACH_RESTART);
+            previousBreachRemaining = restoredBreach.remainingTicks();
+            require(previousBreachRemaining > 0
+                    && previousBreachRemaining <= value("breach.remaining"),
+                    "Restored breach must resume its saved countdown");
+            require(storage.getTickets(center.pack()).stream()
+                    .anyMatch(t -> t.getType() == ChunkTickets.BREACH_TICKET),
+                    "Restored primed entity must have a breach ticket");
+        }
+
+        int remaining = restoredBreach.remainingTicks();
+        require(remaining <= previousBreachRemaining,
+                "Restored countdown must not restart");
+        breachProgressed |= remaining < previousBreachRemaining;
+        previousBreachRemaining = remaining;
+
+        if (restoredBreach.readyToDetonate() && restoredBreach.isRemoved()) {
+            require(breachProgressed, "Restored countdown must actually advance");
+            require(storage.getTickets(center.pack()).stream()
+                    .noneMatch(t -> t.getType() == ChunkTickets.BREACH_TICKET),
+                    "Detonation after restart must release the breach ticket");
+            require(chunk == null || chunk.getBlockState(BREACH_RESTART).isAir(),
+                    "Detonation must consume the restored primed block");
+            breachComplete = true;
         }
     }
 }

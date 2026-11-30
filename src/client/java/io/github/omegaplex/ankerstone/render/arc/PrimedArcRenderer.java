@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,7 +73,7 @@ public final class PrimedArcRenderer implements
                 0, 1);
         state.modelScale = (float) (1 - collapse * collapse);
         state.rayProgress = (float) collapse;
-        if (entity.remainingTicks() == 0) {
+        if (entity.remainingTicks() == 0 || entity.visualElapsedTicks(partialTick) < 0) {
             return;
         }
 

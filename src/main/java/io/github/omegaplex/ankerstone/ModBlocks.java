@@ -32,6 +32,9 @@ public class ModBlocks {
                         new PrimedAnkerstoneBlock(
                                         BlockBehaviour.Properties.ofFullCopy(ANKERSTONE)
                                                         .setId(keyOfBlock("primed_ankerstone"))
+                                                        .destroyTime(-1.0F)
+                                                        // The animated model can expose neighboring faces.
+                                                        .noOcclusion()
                                                         .pushReaction(PushReaction.IMMOVEABLE)));
         public static final Block STILLSTONE = register(
                         "stillstone",

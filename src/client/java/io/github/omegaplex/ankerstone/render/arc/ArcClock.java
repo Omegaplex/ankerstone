@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 final class ArcClock {
     private long lastMillis;

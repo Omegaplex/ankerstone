@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 public record ArcSurface(
         ArcEdge edge, ArcPoint outward, boolean recessed) {

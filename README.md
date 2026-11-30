@@ -38,6 +38,14 @@ Turning off the power releases the chunks. Active Ankerstones resume chunk loadi
 | A paused or closed world/server | Does not run. |
 </details>
 
+## Containment Breach
+
+An explosion hitting an active Ankerstone starts a seven-second containment countdown. Arcs, shaking, and a breach sound build before the block collapses inward and detonates.
+
+Nearby active Ankerstones caught in the blast can breach too. Their countdowns are staggered by distance, up to one second. Once primed, an Ankerstone cannot be defused in Survival. Mining, removing power, and further blasts will not stop it.
+
+Off Ankerstones do not breach. Use `/gamerule ankerstone:containment_breach false` to prevent new breaches. Countdowns already running will finish.
+
 ## 📜 A Little Lore
 
 Ankerstone brings together discoveries made by disparate civilizations over a long history. The spawner builders harnessed dimensional flux through iron, the ancient city builders explored its control through redstone, and enchanting scholars created Stillstone to resist it. Together, these scattered discoveries made something new possible: a way to hold the surrounding world active, even when no one remains.
@@ -96,6 +104,7 @@ Read [Advancement Notes](https://github.com/Omegaplex/ankerstone/blob/main/docs/
 
 - Stillstone, Reinforced Stillstone, and Ankerstone have modified footsteps.
 - Ankerstone has custom **single activation**, **wide activation**, **wide to single**, and **deactivation** sounds.
+- A **breach sound** plays during the containment sequence.
 - On servers, sound options are respected per player.
 
 ## ⚙️ Client Settings
@@ -147,10 +156,6 @@ Listing does not load chunks. In Spectator mode, click an entry to visit it. Lis
 ## 🛠️ Development
 
 See [Testing](https://github.com/Omegaplex/ankerstone/blob/main/docs/testing.md) for automated server coverage and the manual client checklist.
-
-### Upcoming Features
-
-- **Ankerstone Containment Failure:** When an active Ankerstone is destroyed by an explosion, its contained energy is released, triggering a secondary explosion.
 
 ## ⚖️ License
 

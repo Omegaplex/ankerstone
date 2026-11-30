@@ -6,7 +6,8 @@ Run from the repository root:
 
 | Windows Command | Runs |
 |---|---|
-| `.\gradlew.bat build` | Build, GameTests, and fresh-server restart checks |
+| `.\gradlew.bat build` | Build, arc geometry checks, GameTests, and fresh-server restart checks |
+| `.\gradlew.bat arcGeometryTest` | Arc geometry and timing checks without launching Minecraft |
 | `.\gradlew.bat runGameTest` | GameTests only |
 | `.\gradlew.bat restartTest` | Fresh-server restart checks only |
 
@@ -28,7 +29,8 @@ Test sources are in `src/gametest/java/io/github/omegaplex/ankerstone`.
 | Placer credit | Original-placer attribution, movement and replacement, powered placement, offline credit, cross-dimension delivery, and no repeat delivery; real disk restarts preserve ordinary/piston-moved placements, pending credit after block removal, and consumed credit |
 | Mining and drops | Tool requirements and drop items/counts, including double slabs |
 | Recipes | Checks Survival recipe-book discovery after inventory changes, core crafting, both families' variants, stonecutting, output counts, and invalid ingredients/layouts. |
-| Advancements | Full-block acquisition milestones, activation credit, and the Wide advancement icon without changing the inventory item |
+| Advancements | Full-block acquisition milestones, activation credit, and containment credit based on player position and dimension at detonation |
+| Containment breaches | Actual explosion hits, obstruction, Single/Wide priming, Off behavior, gamerule, chain reactions, distance-based stagger, repeat hits, countdown and finale save/load, detonation, drops, and temporary ticket cleanup |
 | Entity ticking | Measures actual entity ticks inside and outside the expected footprint. Single's center chunk, Wide's full 3x3 area, Off mode, and dimension isolation. |
 | Chunk release | Single/Wide deactivation and removal, plus Wide-to-Single downgrade, in the Overworld, Nether, and End; shared and overlapping owners in the Overworld; chunk and entity-data unloading checked without loading them |
 | Startup reconciliation | Removes missing or unpowered owners, corrects Single/Wide mismatches, preserves shared tickets, waits for required chunks without loading them synchronously, limits validation to 16 attempts per tick across dimensions, and clears pending work on dimension unload |
@@ -51,17 +53,31 @@ A deliberately stale owner is saved during Prepare. Restore confirms it survived
 
 Servers bind only to localhost on an assigned port, disable empty-server pausing, and allow no connected players. The task accepts the Minecraft server EULA for these disposable servers. Credit checks use server-side player stand-ins.
 
+A primed Ankerstone is also saved during Prepare. Restore confirms its countdown resumes and reaches detonation without players present. Released confirms its temporary ticket and loaded chunks are gone.
+
 ## Manual Checks
 
 **Note:** Use the exact release JAR and the Ankerstone Lab world. 
 
-1. **Blocks and advancement display:** Check every block and variant in-world and in inventory, the four advancements, their tab background, and Wide's activation icon. The ordinary inventory item should look Off.
+1. **Blocks and advancement display:** Check every block and variant in-world and in inventory, the five advancements, and their tab background.
 2. **Survival menus:** Obtain the unlock ingredients, check the nine crafting and six stonecutter recipes appear, and craft an output in each menu. Confirm previews and received items agree.
 3. **Materials and shaders:** Check shapes in daylight and darkness with shaders off and with LabPBR alone. Shader appearance and GPU-specific behavior remain manual.
 4. **Piston rendering:** Run Single and Wide with both same-tick power-removal orders in the lab. Check the piston retracts, the Off Ankerstone returns, and no ghost blocks remain before reloading.
 5. **Single-player reopening:** Use the remote platform to enable Single, Wide, and Off. Save and return to title, reopen, then repeat after fully closing the client. Confirm active counters resume and Off stays stopped. This checks the integrated-server lifecycle.
 6. **Mod Menu:** Use mod menu settings screen to verify slider ranges and tooltips,  `Done` vs `Escape`, persistence after relaunch, and uses settings without Mod Menu.
 7. **Sound check:** Switch an Ankerstone from Off → Single → Wide → Single → Off. Listen for the matching cue at each transition.
+
+### Containment Breach
+
+Use a backup lab world. These checks destroy blocks.
+
+1. **Trigger:** Hit powered Single and Wide Ankerstones with an explosion. Confirm both breach. An Off Ankerstone should follow normal explosion behavior.
+2. **Sequence:** Check the breach sound, arcs, shaking, particles, collapse, and detonation. Repeat with shaders enabled.
+3. **Stagger:** Hit active Ankerstones at different distances from the same blast. Confirm their sequences start at different times.
+4. **No defusing:** Try mining a primed Ankerstone in Survival. Remove power and trigger another explosion during a countdown. Confirm the breach still finishes without restarting.
+5. **Gamerule:** Disable containment breaches. Confirm new hits do not prime blocks, while an existing countdown finishes. Restore the rule afterward.
+6. **Sound toggle:** Disable Ankerstone sounds. Confirm the breach sound is muted but the normal explosion sound remains.
+7. **Advancement:** Confirm nearby players receive Containment Breach at detonation, not when the countdown starts.
 
 ### Admin Commands
 
@@ -90,6 +106,7 @@ After automated and manual testing, the final release JARs were loaded into a te
 
 ## Development (`main`, Minecraft 26.3)
 
+- **2026-11-29:** Full local build passed all 205 GameTests, arc geometry and timing checks, and all three restart phases. The release JAR excludes the development arc workbench.
 - **2026-11-15:** 26.3 multiplayer sound check: Two clients heard the same Ankerstone transitions with opposite sound settings. All four cues played only on the enabled client. Swapping the settings took effect without reconnecting.
 - **2026-11-15:** 188 GameTests passed.  Added 4 sounds for Ankerstone:  single, wide, wide-to-single, and off.
 - *-2026-11-07:** All 187 GameTests and three restart phases passed locally and in CI. In-game checks confirmed that only active Ankerstones appeared, clickable visits required Spectator mode, old links were rejected, and a Nether visit worked.

@@ -1,4 +1,4 @@
-package io.github.omegaplex.ankerstone.dev;
+package io.github.omegaplex.ankerstone.render.arc;
 
 import java.util.Arrays;
 import java.util.Random;
@@ -299,8 +299,8 @@ public final class ArcGeometryChecks {
         }
 
         private static void independentInstances() {
-                var first = new ArcInstance(123, 1_000_000_000L);
-                var second = new ArcInstance(456, 1_200_000_000L);
+                var first = prototypeInstance(123, 1_000_000_000L);
+                var second = prototypeInstance(456, 1_200_000_000L);
                 check(first.seed == 123 && second.seed == 456,
                                 "Each instance must retain its own seed");
 
@@ -505,8 +505,8 @@ public final class ArcGeometryChecks {
         }
 
         private static void independentSlotActivitySchedules() {
-                var instance = new ArcInstance(123, 0);
-                var repeated = new ArcInstance(123, 0);
+                var instance = prototypeInstance(123, 0);
+                var repeated = prototypeInstance(123, 0);
                 long firstSeed = instance.slot(0).seed;
                 long secondSeed = instance.slot(1).seed;
                 boolean differsFromShiftedSchedule = false;
@@ -906,6 +906,15 @@ public final class ArcGeometryChecks {
                 rejects(() -> clock.advanceTo(999), "Backward clock time");
         }
 
+        private static ArcInstance prototypeInstance(long seed, long start) {
+                return new ArcInstance(seed, start, ArcIntensity.at(
+                                ArcOption.INTENSITY.value(),
+                                (int) ArcOption.SELECTION_MS.value(),
+                                (int) ArcOption.REFRESH_MS.value(),
+                                (int) ArcOption.QUIET_MS.value()),
+                                (int) ArcOption.BURST_MS.value());
+        }
+
         private static void instanceTimingChanges() {
                 long start = 1_000_000_000L;
                 var initial = ArcIntensity.at(
@@ -913,7 +922,7 @@ public final class ArcGeometryChecks {
                                 (int) ArcOption.SELECTION_MS.value(),
                                 (int) ArcOption.REFRESH_MS.value(),
                                 (int) ArcOption.QUIET_MS.value());
-                var instance = new ArcInstance(123, start);
+                var instance = prototypeInstance(123, start);
                 var changed = new ArcIntensity(100, 20, 500);
 
                 long changeTime = start + 250_000_000L;
@@ -927,7 +936,7 @@ public final class ArcGeometryChecks {
                 long nextRefresh = (before.geometryStep() + 1)
                                 * initial.refreshMillis();
 
-                var selectionProbe = new ArcInstance(123, start);
+                var selectionProbe = prototypeInstance(123, start);
                 selectionProbe.changeTimingAt(changeTime, changed, 300);
                 check(selectionProbe.timingAt(
                                 start + (nextSelection - 1) * 1_000_000L).selectionStep() == before.selectionStep(),
@@ -936,14 +945,14 @@ public final class ArcGeometryChecks {
                                 start + nextSelection * 1_000_000L).selectionStep() == before.selectionStep() + 1,
                                 "Selection must advance at its original pending deadline");
 
-                var refreshProbe = new ArcInstance(123, start);
+                var refreshProbe = prototypeInstance(123, start);
                 refreshProbe.changeTimingAt(changeTime, changed, 300);
                 check(refreshProbe.timingAt(
                                 start + nextRefresh * 1_000_000L).geometryStep() == before.geometryStep() + 1,
                                 "Geometry must advance at its original pending deadline");
 
-                var dense = new ArcInstance(123, start);
-                var sparse = new ArcInstance(123, start);
+                var dense = prototypeInstance(123, start);
+                var sparse = prototypeInstance(123, start);
                 for (long millis = 0; millis <= 250; millis++) {
                         dense.timingAt(start + millis * 1_000_000L);
                 }
@@ -967,8 +976,8 @@ public final class ArcGeometryChecks {
                 long originalWindow = (long) originalBurst + initial.quietMillis();
                 long changeMillis = originalWindow / 2;
                 var changed = new ArcIntensity(100, 20, 100);
-                var dense = new ArcInstance(123, 0);
-                var sparse = new ArcInstance(123, 0);
+                var dense = prototypeInstance(123, 0);
+                var sparse = prototypeInstance(123, 0);
                 long seed = dense.slot(0).seed;
 
                 for (long millis = 0; millis <= originalWindow + 1200; millis++) {
