@@ -16,8 +16,12 @@ public class Ankerstone implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModBlocks.initialize();
+		ModBlockEntities.initialize();
 		ModSounds.initialize();
+		ModParticles.initialize();
+		ModGameRules.initialize();
 		ModCommands.initialize();
+		ChunkTickets.initialize();
 		ServerPlayConnectionEvents.JOIN
 				.register((handler, sender, server) -> ModAdvancements.onPlayerJoin(handler.player));
 		// Rebuild live chunk tickets from saved data whenever a server dimension loads.

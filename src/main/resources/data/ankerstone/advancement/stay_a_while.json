@@ -4,7 +4,7 @@
     "icon": {
       "id": "ankerstone:ankerstone",
       "components": {
-        "minecraft:item_model": "ankerstone:advancement/ankerstone_wide"
+        "minecraft:item_model": "ankerstone:advancement/ankerstone_single"
       }
     },
     "title": { "translate": "advancement.ankerstone.stay_a_while.title" },

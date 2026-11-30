@@ -6,13 +6,26 @@ version = project.mod_version
 group = project.maven_group
 
 loom {
-	splitEnvironmentSourceSets()
+    splitEnvironmentSourceSets()
+}
 
+sourceSets {
+    arcDev {
+        compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
+        runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output
+    }
+}
+
+loom {
 	mods {
 		"ankerstone" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
+
+        "ankerstone-arc-dev" {
+            sourceSet sourceSets.arcDev
+        }
 	}
 
 }
@@ -80,4 +93,10 @@ tasks.named('sourcesJar', Jar) {
 	from("LICENSE", "NOTICE")
 }
 
+tasks.named('runClient') {
+    dependsOn tasks.named('arcDevClasses')
+    classpath += sourceSets.arcDev.output
+}
+
 apply from: "gradle/restart-tests.gradle"
+apply from: "gradle/arc-tests.gradle"

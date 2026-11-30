@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "ankerstone-arc-dev",
+  "version": "1.0.0",
+  "name": "Ankerstone Arc Workbench",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.omegaplex.ankerstone.render.arc.ArcPrototype"]
+  },
+  "depends": {
+    "ankerstone": "*"
+  }
+}
