@@ -35,6 +35,10 @@ The test classes are in `src/gametest/java/io/github/omegaplex/ankerstone`.
 | Recipes | Core crafting, both families' variants, stonecutting, output counts, and invalid ingredients or layouts |
 | Advancements | Full-block acquisition milestones, activation credit, and the Wide advancement icon without changing the inventory item |
 | Entity ticking | Single's center chunk, Wide's full 3x3 area, unticked chunks outside those footprints, Off mode, and dimension isolation |
+| Recipes | Core crafting, both families' variants, stonecutting, output counts, and invalid ingredients or layouts |
+| Advancements | Full-block acquisition milestones, activation credit, and containment credit based on player position and dimension at detonation |
+| Containment breaches | Explosion qualification, chain reactions, stagger, save/load, detonation, and temporary ticket cleanup |
+| Entity ticking | Single's center chunk, Wide's full 3x3 area, unticked chunks outside those footprints, Off mode, and dimension isolation |
 | Startup reconciliation | Removes missing or unpowered owners, corrects Single/Wide mismatches, preserves shared tickets, waits for required chunks without loading them synchronously, limits validation to 16 attempts per tick across dimensions, and clears pending work on dimension unload |
 | Active limit and commands | Global counting across dimensions, overlapping owners, blocked activation and credit, mode changes, restored owners above the limit, command permissions and invalid arguments; console-set limits survive disk restarts |
 | Admin listing and visits | Cross-dimension snapshots, ordering, pagination, permissions, expiration, and rejection of old links and inactive entries |
@@ -59,17 +63,31 @@ In controlled local checks, a temporary five-second entity-load delay made the o
 
 Keep the failure message and job log before rerunning. Relevant runs: [original failure](https://github.com/Omegaplex/ankerstone/actions/runs/39688317977), [diagnostic changes passing](https://github.com/Omegaplex/ankerstone/actions/runs/39857154833), [entity-data readiness failure](https://github.com/Omegaplex/ankerstone/actions/runs/39989892912).
 
+A primed Ankerstone is also saved during Prepare. Restore confirms its countdown resumes and reaches detonation without players present. Released confirms its temporary ticket and loaded chunks are gone.
+
 ## Manual Checks
 
 Use a disposable world. For chunk-loading checks, use a new Creative superflat world with commands enabled and no other chunk loaders.
 
-1. **Blocks and advancement display:** Check every block and variant in-world and in inventory, the four advancements, their tab background, and Wide's activation icon. The ordinary inventory item should look Off.
+1. **Blocks and advancement display:** Check every block and variant in-world and in inventory, the five advancements, and their tab background.
 2. **Survival menus:** Obtain the unlock ingredients, check the nine crafting and six stonecutter recipes appear, and craft an output in each menu. Confirm previews and received items agree.
 3. **Materials and shaders:** Check shapes in daylight and darkness with shaders off and with LabPBR alone. Shader appearance and GPU-specific behavior remain manual.
 4. **Piston rendering:** Run Single and Wide with both same-tick power-removal orders in the lab. Check the piston retracts, the Off Ankerstone returns, and no ghost blocks remain before reloading.
 5. **Single-player reopening:** Use the remote platform to enable Single, Wide, and Off. Save and return to title, reopen, then repeat after fully closing the client. Confirm active counters resume and Off stays stopped. This checks the integrated-server lifecycle.
 6. **Mod Menu:** Use mod menu settings screen to verify slider ranges and tooltips,  `Done` vs `Escape`, persistence after relaunch, and uses settings without Mod Menu.
 7. **Sound check:** Switch an Ankerstone from Off → Single → Wide → Single → Off. Listen for the matching cue at each transition.
+
+### Containment Breach
+
+Use a backup lab world. These checks destroy blocks.
+
+1. **Trigger:** Hit powered Single and Wide Ankerstones with an explosion. Confirm both breach. An Off Ankerstone should follow normal explosion behavior.
+2. **Sequence:** Check the breach sound, arcs, shaking, particles, collapse, and detonation. Repeat with shaders enabled.
+3. **Stagger:** Hit active Ankerstones at different distances from the same blast. Confirm their sequences start at different times.
+4. **No defusing:** Try mining a primed Ankerstone in Survival. Remove power and trigger another explosion during a countdown. Confirm the breach still finishes without restarting.
+5. **Gamerule:** Disable containment breaches. Confirm new hits do not prime blocks, while an existing countdown finishes. Restore the rule afterward.
+6. **Sound toggle:** Disable Ankerstone sounds. Confirm the breach sound is muted but the normal explosion sound remains.
+7. **Advancement:** Confirm nearby players receive Containment Breach at detonation, not when the countdown starts.
 
 ### Admin Commands
 

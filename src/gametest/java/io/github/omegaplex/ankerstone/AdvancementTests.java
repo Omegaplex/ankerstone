@@ -57,7 +57,7 @@ public class AdvancementTests {
     }
 
     @GameTest
-    public void activationAdvancementUsesWideIcon(GameTestHelper helper) {
+    public void activationAdvancementUsesSingleIcon(GameTestHelper helper) {
         Identifier id = Identifier.fromNamespaceAndPath("ankerstone", "stay_a_while");
         AdvancementHolder advancement = helper.getLevel().getServer()
                 .getAdvancements().get(id);
@@ -72,9 +72,9 @@ public class AdvancementTests {
                 "Activation icon must use the Ankerstone item");
 
         Identifier expectedModel = Identifier.fromNamespaceAndPath(
-                "ankerstone", "advancement/ankerstone_wide");
+                "ankerstone", "advancement/ankerstone_single");
         helper.assertTrue(expectedModel.equals(icon.get(DataComponents.ITEM_MODEL)),
-                "Activation icon must select the Wide item model");
+                "Activation icon must select the Single item model");
         helper.succeed();
     }
 

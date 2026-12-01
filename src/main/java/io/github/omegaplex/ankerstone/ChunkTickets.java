@@ -12,6 +12,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 
 public class ChunkTickets {
     // Runtime owners grouped by dimension and center chunk.
@@ -136,6 +139,17 @@ public class ChunkTickets {
             TicketType.FLAG_LOADING
                     | TicketType.FLAG_SIMULATION
                     | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
+
+    static final TicketType BREACH_TICKET = Registry.register(
+            BuiltInRegistries.TICKET_TYPE,
+            Identifier.fromNamespaceAndPath(
+                    Ankerstone.MOD_ID, "containment_breach"),
+            new TicketType(
+                    200,
+                    TicketType.FLAG_PERSIST
+                            | TicketType.FLAG_LOADING
+                            | TicketType.FLAG_SIMULATION
+                            | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
 
     private static ChunkPos chunkFor(BlockPos ownerPos) {
         return new ChunkPos(
@@ -263,5 +277,35 @@ public class ChunkTickets {
     public static void clear(ServerLevel level) {
         OWNERS.remove(level.dimension());
         PENDING.removeIf(owner -> owner.dimension().equals(level.dimension()));
+    }
+
+    static void keepBreachTicking(ServerLevel level, BlockPos pos) {
+        level.getChunkSource().addTicketWithRadius(
+                BREACH_TICKET, chunkFor(pos), 2);
+    }
+
+    static void releaseBreachTicketIfUnused(
+            ServerLevel level, BlockPos removedPos) {
+        ChunkPos chunkPos = chunkFor(removedPos);
+        var chunk = level.getChunkSource().getChunkNow(
+                chunkPos.x(), chunkPos.z());
+        if (chunk == null) {
+            return;
+        }
+
+        for (var entity : chunk.getBlockEntities().values()) {
+            if (entity instanceof PrimedAnkerstoneBlockEntity
+                    && !entity.isRemoved()
+                    && !entity.getBlockPos().equals(removedPos)) {
+                return;
+            }
+        }
+
+        level.getChunkSource().removeTicketWithRadius(
+                BREACH_TICKET, chunkPos, 2);
+    }
+
+    public static void initialize() {
+        // Register ticket types during mod startup, before registries freeze.
     }
 }

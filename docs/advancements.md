@@ -1,6 +1,6 @@
 # Advancements
 
-Ankerstone has four advancements in its own tab, titled **A Strange Stillness**.
+Ankerstone has five advancements in its own tab, titled **A Strange Stillness**.
 
 | Name | Description |
 |---|---|
@@ -8,6 +8,7 @@ Ankerstone has four advancements in its own tab, titled **A Strange Stillness**.
 | Iron Resolve | Strengthen stillstone with iron. |
 | Pearl of an Idea | Give an ender pearl a reason to stay put. |
 | Stay a While | Keep a piece of the world from slipping away. |
+| Containment Breach | Ivan's not home. |
 
 ## Earning Them
 
@@ -23,9 +24,13 @@ Activation means changing from Off to Single or Wide. Placing an Ankerstone into
 
 If the placer is offline when the block activates, their credit is saved and awarded when they return. That earned credit survives removal of the block and server restarts. It is consumed after delivery, so the same pending credit is not awarded again.
 
+## Containment Breach
+
+Everyone within 32 blocks of a detonating Ankerstone earns this advancement. Players must be in the same dimension, but do not need to see the block or have placed it.
+
 ## Administrator Notes
 
-Ankerstone has no block entity. `AttributionData` stores placer credit in the world's Overworld SavedData, matching each block's dimension and position to a player UUID.
+Ordinary Ankerstones have no block entity. A primed Ankerstone uses a temporary block entity for its containment sequence. `AttributionData` stores placer credit in the world's Overworld SavedData, matching each block's dimension and position to a player UUID.
 
 - Off Ankerstone retains its placer across server restarts.
 - Intact piston movement transfers the placer record to the new position.
