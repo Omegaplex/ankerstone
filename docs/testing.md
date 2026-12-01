@@ -6,7 +6,8 @@ Run from the repository root:
 
 | Windows Command | Runs |
 |---|---|
-| `.\gradlew.bat build` | Build, GameTests, and fresh-server restart checks |
+| `.\gradlew.bat build` | Build, arc geometry checks, GameTests, and fresh-server restart checks |
+| `.\gradlew.bat arcGeometryTest` | Arc geometry and timing checks without launching Minecraft |
 | `.\gradlew.bat runGameTest` | GameTests only |
 | `.\gradlew.bat restartTest` | Fresh-server restart checks only |
 
@@ -28,10 +29,18 @@ Test sources are in `src/gametest/java/io/github/omegaplex/ankerstone`.
 | Pistons | Off pushes and sticky pulls in all six directions; active blocks resisting movement; X/Z chunk boundaries, including negative coordinates; activation at the destination; same-tick power loss; interruption cleanup |
 | Placer credit | Original-placer attribution, movement and replacement, powered placement, offline credit, cross-dimension delivery, and no repeat delivery; real disk restarts preserve ordinary/piston-moved placements, pending credit after block removal, and consumed credit |
 | Mining and drops | Tool requirements and drop items/counts, including double slabs |
+<<<<<<< HEAD
 | Recipes | Core crafting, both families' variants, stonecutting, output counts, invalid ingredients/layouts, and Survival recipe-book discovery for all 15 recipes, including negative unlock checks |
 | Advancements | Full-block acquisition milestones, activation credit, and the Wide advancement icon without changing the inventory item |
 | Entity ticking | Single's center chunk, Wide's full 3x3 area, unticked chunks outside those footprints, Off mode, dimension isolation, and Single/Wide restart fixtures in the End |
 | Chunk release | Single/Wide deactivation and removal; Wide-to-Single entity-ticking downgrade; shared and overlapping owners; Nether release; chunk and entity-data unloading without loading them through the checks |
+=======
+| Recipes | Checks Survival recipe-book discovery after inventory changes, core crafting, both families' variants, stonecutting, output counts, and invalid ingredients/layouts. |
+| Advancements | Full-block acquisition milestones, activation credit, and containment credit based on player position and dimension at detonation |
+| Containment breaches | Actual explosion hits, obstruction, Single/Wide priming, Off behavior, gamerule, chain reactions, distance-based stagger, repeat hits, countdown and finale save/load, detonation, drops, and temporary ticket cleanup |
+| Entity ticking | Measures actual entity ticks inside and outside the expected footprint. Single's center chunk, Wide's full 3x3 area, Off mode, and dimension isolation. |
+| Chunk release | Single/Wide deactivation and removal, plus Wide-to-Single downgrade, in the Overworld, Nether, and End; shared and overlapping owners in the Overworld; chunk and entity-data unloading checked without loading them |
+>>>>>>> 0f55fa9 (Merge pull request #25 from Omegaplex/feature/containment-arcs)
 | Startup reconciliation | Removes missing or unpowered owners, corrects Single/Wide mismatches, preserves shared tickets, waits for required chunks without loading them synchronously, limits validation to 16 attempts per tick across dimensions, and clears pending work on dimension unload |
 | Active limit and commands | Global counting across dimensions, overlapping owners, blocked activation and credit, mode changes, restored owners above the limit, command permissions and invalid arguments; console-set limits survive disk restarts |
 | Admin listing and visits | Cross-dimension snapshots, ordering, pagination, permissions, expiration, and rejection of old links and inactive entries |
@@ -50,17 +59,31 @@ Fixtures cover Single and Wide in the Overworld and End, plus Wide in the Nether
 
 Servers bind only to localhost on an assigned port, disable empty-server pausing, and allow no connected players. The task accepts the Minecraft server EULA for these disposable servers. Credit checks use server-side player stand-ins, not real network connections.
 
+A primed Ankerstone is also saved during Prepare. Restore confirms its countdown resumes and reaches detonation without players present. Released confirms its temporary ticket and loaded chunks are gone.
+
 ## Manual Checks
 
 Use the exact release JAR in a separate Minecraft instance and disposable worlds. Run this checklist before releasing a new Minecraft port; after smaller changes, repeat affected checks. The server mechanics listed under **Automated Coverage** do not need a full manual rerun.
 
-1. **Blocks and advancement display:** Check every block and variant in-world and in inventory, the four advancements, their tab background, and Wide's activation icon. The ordinary inventory item should look Off.
+1. **Blocks and advancement display:** Check every block and variant in-world and in inventory, the five advancements, and their tab background.
 2. **Survival menus:** Obtain the unlock ingredients, check the nine crafting and six stonecutter recipes appear, and craft an output in each menu. Confirm previews and received items agree.
 3. **Materials and shaders:** Check shapes in daylight and darkness with shaders off and with LabPBR alone. Shader appearance and GPU-specific behavior remain manual.
 4. **Piston rendering:** Run Single and Wide with both same-tick power-removal orders in the lab. Check the piston retracts, the Off Ankerstone returns, and no ghost blocks remain before reloading.
 5. **Single-player reopening:** Use the remote platform to enable Single, Wide, and Off. Save and return to title, reopen, then repeat after fully closing the client. Confirm active counters resume and Off stays stopped. This checks the integrated-server lifecycle.
 6. **Mod Menu:** Use mod menu settings screen to verify slider ranges and tooltips,  `Done` vs `Escape`, persistence after relaunch, and uses settings without Mod Menu.
 7. **Sound check:** Switch an Ankerstone from Off → Single → Wide → Single → Off. Listen for the matching cue at each transition.
+
+### Containment Breach
+
+Use a backup lab world. These checks destroy blocks.
+
+1. **Trigger:** Hit powered Single and Wide Ankerstones with an explosion. Confirm both breach. An Off Ankerstone should follow normal explosion behavior.
+2. **Sequence:** Check the breach sound, arcs, shaking, particles, collapse, and detonation. Repeat with shaders enabled.
+3. **Stagger:** Hit active Ankerstones at different distances from the same blast. Confirm their sequences start at different times.
+4. **No defusing:** Try mining a primed Ankerstone in Survival. Remove power and trigger another explosion during a countdown. Confirm the breach still finishes without restarting.
+5. **Gamerule:** Disable containment breaches. Confirm new hits do not prime blocks, while an existing countdown finishes. Restore the rule afterward.
+6. **Sound toggle:** Disable Ankerstone sounds. Confirm the breach sound is muted but the normal explosion sound remains.
+7. **Advancement:** Confirm nearby players receive Containment Breach at detonation, not when the countdown starts.
 
 ### Admin Commands
 

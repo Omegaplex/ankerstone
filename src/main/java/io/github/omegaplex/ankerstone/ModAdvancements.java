@@ -8,8 +8,24 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 public class ModAdvancements {
+    public static void onContainmentDetonated(ServerLevel level, BlockPos pos) {
+        var advancement = level.getServer().getAdvancements()
+                .get(Identifier.fromNamespaceAndPath(
+                        Ankerstone.MOD_ID, "containment_breach"));
+        if (advancement == null) {
+            return;
+        }
+        var center = Vec3.atCenterOf(pos);
+        for (var player : level.players()) {
+            if (player.distanceToSqr(center) <= 32 * 32) {
+                player.getAdvancements().award(advancement, "detonated");
+            }
+        }
+    }
+
     public static void onActivated(ServerLevel level, BlockPos pos) {
         AttributionData data = AttributionData.get(level);
         GlobalPos position = GlobalPos.of(level.dimension(), pos);
