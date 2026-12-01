@@ -29,18 +29,10 @@ Test sources are in `src/gametest/java/io/github/omegaplex/ankerstone`.
 | Pistons | Off pushes and sticky pulls in all six directions; active blocks resisting movement; X/Z chunk boundaries, including negative coordinates; activation at the destination; same-tick power loss; interruption cleanup |
 | Placer credit | Original-placer attribution, movement and replacement, powered placement, offline credit, cross-dimension delivery, and no repeat delivery; real disk restarts preserve ordinary/piston-moved placements, pending credit after block removal, and consumed credit |
 | Mining and drops | Tool requirements and drop items/counts, including double slabs |
-<<<<<<< HEAD
 | Recipes | Core crafting, both families' variants, stonecutting, output counts, invalid ingredients/layouts, and Survival recipe-book discovery for all 15 recipes, including negative unlock checks |
 | Advancements | Full-block acquisition milestones, activation credit, and the Wide advancement icon without changing the inventory item |
 | Entity ticking | Single's center chunk, Wide's full 3x3 area, unticked chunks outside those footprints, Off mode, dimension isolation, and Single/Wide restart fixtures in the End |
 | Chunk release | Single/Wide deactivation and removal; Wide-to-Single entity-ticking downgrade; shared and overlapping owners; Nether release; chunk and entity-data unloading without loading them through the checks |
-=======
-| Recipes | Checks Survival recipe-book discovery after inventory changes, core crafting, both families' variants, stonecutting, output counts, and invalid ingredients/layouts. |
-| Advancements | Full-block acquisition milestones, activation credit, and containment credit based on player position and dimension at detonation |
-| Containment breaches | Actual explosion hits, obstruction, Single/Wide priming, Off behavior, gamerule, chain reactions, distance-based stagger, repeat hits, countdown and finale save/load, detonation, drops, and temporary ticket cleanup |
-| Entity ticking | Measures actual entity ticks inside and outside the expected footprint. Single's center chunk, Wide's full 3x3 area, Off mode, and dimension isolation. |
-| Chunk release | Single/Wide deactivation and removal, plus Wide-to-Single downgrade, in the Overworld, Nether, and End; shared and overlapping owners in the Overworld; chunk and entity-data unloading checked without loading them |
->>>>>>> 0f55fa9 (Merge pull request #25 from Omegaplex/feature/containment-arcs)
 | Startup reconciliation | Removes missing or unpowered owners, corrects Single/Wide mismatches, preserves shared tickets, waits for required chunks without loading them synchronously, limits validation to 16 attempts per tick across dimensions, and clears pending work on dimension unload |
 | Active limit and commands | Global counting across dimensions, overlapping owners, blocked activation and credit, mode changes, restored owners above the limit, command permissions and invalid arguments; console-set limits survive disk restarts |
 | Admin listing and visits | Cross-dimension snapshots, ordering, pagination, permissions, expiration, and rejection of old links and inactive entries |
