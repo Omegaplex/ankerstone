@@ -38,7 +38,7 @@ Turning off the power releases the chunks. Active Ankerstones resume chunk loadi
 | A paused or closed world/server | Does not run. |
 </details>
 
-## Containment Breach
+## ☢️ Containment Breach
 
 An explosion hitting an active Ankerstone starts a seven-second containment countdown. Arcs, shaking, and a breach sound build before the block collapses inward and detonates.
 
