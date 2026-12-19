@@ -29,7 +29,7 @@ public class CommandTests {
                 var source = server.createCommandSourceStack()
                                 .withPermission(LevelBasedPermissionSet.OWNER);
 
-                int result = server.getCommands().getDispatcher()
+                int result = CommandTestSupport
                                 .execute("ankerstone limit", source);
 
                 helper.assertTrue(result == 1,
@@ -54,7 +54,7 @@ public class CommandTests {
 
                         boolean denied = false;
                         try {
-                                server.getCommands().getDispatcher()
+                                CommandTestSupport
                                                 .execute("ankerstone limit", source);
                         } catch (CommandSyntaxException expected) {
                                 denied = true;
@@ -83,7 +83,7 @@ public class CommandTests {
                         limits.setActiveLimit(LimitData.UNLIMITED);
 
                         for (int limit : new int[] { 7, 0, Integer.MAX_VALUE }) {
-                                int result = server.getCommands().getDispatcher()
+                                int result = CommandTestSupport
                                                 .execute("ankerstone limit " + limit, source);
 
                                 helper.assertTrue(result == 1,
@@ -116,7 +116,7 @@ public class CommandTests {
                 try {
                         limits.setActiveLimit(0);
 
-                        int result = server.getCommands().getDispatcher()
+                        int result = CommandTestSupport
                                         .execute("ankerstone limit unlimited", source);
 
                         helper.assertTrue(result == 1,
@@ -157,7 +157,7 @@ public class CommandTests {
                                 }) {
                                         boolean denied = false;
                                         try {
-                                                server.getCommands().getDispatcher().execute(command, source);
+                                                CommandTestSupport.execute(command, source);
                                         } catch (CommandSyntaxException expected) {
                                                 denied = true;
                                         }
@@ -195,7 +195,7 @@ public class CommandTests {
                         }) {
                                 boolean rejected = false;
                                 try {
-                                        server.getCommands().getDispatcher()
+                                        CommandTestSupport
                                                         .execute("ankerstone limit " + argument, source);
                                 } catch (CommandSyntaxException expected) {
                                         rejected = true;
@@ -490,7 +490,7 @@ public class CommandTests {
                 var ownersBefore = ChunkTickets.getActiveOwners(server);
                 int limitBefore = LimitData.get(server).getActiveLimit();
 
-                int result = server.getCommands().getDispatcher().execute(
+                int result = CommandTestSupport.execute(
                                 "ankerstone list", server.createCommandSourceStack());
 
                 helper.assertTrue(result == 1,
@@ -517,7 +517,7 @@ public class CommandTests {
 
                         boolean denied = false;
                         try {
-                                server.getCommands().getDispatcher()
+                                CommandTestSupport
                                                 .execute("ankerstone list", source);
                         } catch (CommandSyntaxException expected) {
                                 denied = true;
@@ -592,7 +592,7 @@ public class CommandTests {
                 try {
                         var listing = store.createConsole(owners, System.nanoTime());
 
-                        int result = server.getCommands().getDispatcher()
+                        int result = CommandTestSupport
                                         .execute("ankerstone list 2", source);
 
                         helper.assertTrue(result == 1,
@@ -601,7 +601,7 @@ public class CommandTests {
                                         listing.equals(store.getConsole(System.nanoTime())),
                                         "Browsing must preserve the snapshot and creation time");
 
-                        int invalidResult = server.getCommands().getDispatcher()
+                        int invalidResult = CommandTestSupport
                                         .execute("ankerstone list 3", source);
 
                         helper.assertTrue(invalidResult == 0,
@@ -625,7 +625,7 @@ public class CommandTests {
                 ModCommands.clearListings(server);
 
                 try {
-                        int missingResult = server.getCommands().getDispatcher()
+                        int missingResult = CommandTestSupport
                                         .execute("ankerstone list 1", source);
 
                         helper.assertTrue(missingResult == 0,
@@ -639,7 +639,7 @@ public class CommandTests {
                                         - Duration.ofMinutes(5).toNanos();
                         store.createConsole(List.of(), expiredCreation);
 
-                        int expiredResult = server.getCommands().getDispatcher()
+                        int expiredResult = CommandTestSupport
                                         .execute("ankerstone list 1", source);
 
                         helper.assertTrue(expiredResult == 0,
@@ -667,7 +667,7 @@ public class CommandTests {
                         var store = ModCommands.listingsFor(server);
                         var console = store.createConsole(List.of(), System.nanoTime());
 
-                        int result = server.getCommands().getDispatcher()
+                        int result = CommandTestSupport
                                         .execute("ankerstone list", source);
 
                         var personal = store.get(player.getUUID(), System.nanoTime());
@@ -679,7 +679,7 @@ public class CommandTests {
                                                         ChunkTickets.getActiveOwners(server))),
                                         "Personal snapshot must contain the current sorted owners");
 
-                        int pageResult = server.getCommands().getDispatcher()
+                        int pageResult = CommandTestSupport
                                         .execute("ankerstone list 1", source);
 
                         helper.assertTrue(pageResult == 1,

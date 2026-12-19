@@ -104,8 +104,9 @@ Use the release JAR and a level-4 operator in a backup lab world. Have active Si
 
 After automated and manual testing, the final release JARs were loaded into a testing instance for a smoke check. Final-JARs hashes ( SHA-256 ) are added to the each release note.
 
-## Development (`main`, Minecraft 26.3)
+## Development (`main`, Minecraft 26.4.1)
 
+- **2026-12-19:** Ported to Minecraft 26.4.1. All 207 GameTests, arc geometry checks, three restart phases, and manual smoke tests passed.
 - **2026-11-29:** Full local build passed all 205 GameTests, arc geometry and timing checks, and all three restart phases. The release JAR excludes the development arc workbench.
 - **2026-11-15:** 26.3 multiplayer sound check: Two clients heard the same Ankerstone transitions with opposite sound settings. All four cues played only on the enabled client. Swapping the settings took effect without reconnecting.
 - **2026-11-15:** 188 GameTests passed.  Added 4 sounds for Ankerstone:  single, wide, wide-to-single, and off.

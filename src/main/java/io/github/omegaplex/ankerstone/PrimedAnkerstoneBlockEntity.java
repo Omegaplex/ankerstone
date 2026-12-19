@@ -1,12 +1,13 @@
 package io.github.omegaplex.ankerstone;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
@@ -111,10 +112,10 @@ public final class PrimedAnkerstoneBlockEntity extends BlockEntity {
                 0, 0, 0, 0, 0);
     }
 
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
+@Override
+public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+    return saveWithoutMetadata(registries);
+}
 
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

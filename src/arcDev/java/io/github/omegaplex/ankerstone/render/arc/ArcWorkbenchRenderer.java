@@ -6,7 +6,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -84,7 +84,7 @@ final class ArcWorkbenchRenderer {
         return ArcRenderer.extractPath(instance, slot, now, x, y, z, style);
     }
 
-    private static void submit(LevelRenderContext context) {
+    private static void submit(LevelSubmitContext context) {
         List<DrawPath> paths = context.levelState().getData(PATHS);
         if (paths == null || paths.isEmpty()) {
             return;

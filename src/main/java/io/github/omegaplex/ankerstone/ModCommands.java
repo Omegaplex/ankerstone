@@ -20,10 +20,10 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.CommandPermissionLevels;
 
 public class ModCommands {
     private static final long LIST_LIFETIME_NANOS = Duration.ofMinutes(5).toNanos();
@@ -145,21 +145,20 @@ public class ModCommands {
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> {
                     dispatcher.register(Commands.literal("ankerstone")
-                            .requires(source -> source.permissions()
-                                    .hasPermission(Permissions.COMMANDS_OWNER))
+                            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
                             .then(Commands.literal("list")
                                     .executes(context -> showList(context.getSource()))
-                                    .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                                    .then(Commands.argument("page", IntegerArgument.integer(1))
                                             .executes(context -> showExistingListPage(
                                                     context.getSource(),
-                                                    IntegerArgumentType.getInteger(context, "page")))))
+                                                    IntegerArgument.getInteger(context, "page")))))
                             .then(Commands.literal("visit")
                                     .then(Commands.argument("listing", UuidArgument.uuid())
-                                            .then(Commands.argument("number", IntegerArgumentType.integer(1))
+                                            .then(Commands.argument("number", IntegerArgument.integer(1))
                                                     .executes(context -> visit(
                                                             context.getSource(),
                                                             UuidArgument.getUuid(context, "listing"),
-                                                            IntegerArgumentType.getInteger(context, "number"))))))
+                                                            IntegerArgument.getInteger(context, "number"))))))
                             .then(Commands.literal("limit")
                                     .executes(context -> showLimit(context.getSource()))
                                     .then(Commands.literal("unlimited")
@@ -167,10 +166,10 @@ public class ModCommands {
                                                     context.getSource(),
                                                     LimitData.UNLIMITED)))
                                     .then(Commands.argument("value",
-                                            IntegerArgumentType.integer(0))
+                                            IntegerArgument.integer(0))
                                             .executes(context -> setLimit(
                                                     context.getSource(),
-                                                    IntegerArgumentType.getInteger(
+                                                    IntegerArgument.getInteger(
                                                             context, "value"))))));
                 });
     }

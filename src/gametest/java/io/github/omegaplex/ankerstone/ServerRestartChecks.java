@@ -101,7 +101,7 @@ public class ServerRestartChecks implements ModInitializer {
                 credits.prepare(server, baseline, run);
                 require(LimitData.get(server).isUnlimited(),
                         "A fresh restart-test world must default to unlimited");
-                require(server.getCommands().getDispatcher().execute(
+                require(CommandTestSupport.execute(
                         "ankerstone limit 37", server.createCommandSourceStack()) == 1,
                         "Console command must set the preparation limit");
             } else {
@@ -232,7 +232,7 @@ public class ServerRestartChecks implements ModInitializer {
             }
             snapshot(server, false);
             baseline.setProperty("restoreProcess", process);
-            require(server.getCommands().getDispatcher().execute(
+            require(CommandTestSupport.execute(
                     "ankerstone limit 0", server.createCommandSourceStack()) == 1,
                     "Console command must set the released-phase limit");
             writeBaseline();

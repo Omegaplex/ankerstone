@@ -132,6 +132,7 @@ Adjust particle counts and toggle Stillstone and Ankerstone sounds independently
 | 26.1.2 | 0.19.2 | 0.149.0 for 26.1.2 |
 | 26.2 | 0.20.1 | 0.161.0 for 26.2 |
 | 26.3 | 0.20.1 | 0.165.0 for 26.3 |
+| 26.4.1 | 0.20.1 | 0.170.0 for 26.4.1 |
 
 - All releases require Java 25 or later.
 - For multiplayer, install Ankerstone and Fabric API on both the client and server.

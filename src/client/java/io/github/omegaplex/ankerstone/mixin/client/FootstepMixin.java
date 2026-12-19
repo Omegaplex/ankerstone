@@ -1,41 +1,55 @@
 package io.github.omegaplex.ankerstone.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.omegaplex.ankerstone.Footsteps;
+import java.util.Optional;
+import java.util.function.Consumer;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Entity.class)
 abstract class FootstepMixin {
-    @ModifyExpressionValue(method = { "playStepSound", "playCombinationStepSounds",
-            "playMuffledStepSound" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSoundType()Lnet/minecraft/world/level/block/SoundType;"), require = 3)
-    private SoundType ankerstone$tuneStep(
-            SoundType original, @Local(argsOnly = true, ordinal = 0) BlockState state) {
-        return Footsteps.forClientStep(state, original);
+
+    @WrapOperation(
+            method = {"playStepSound", "playCombinationStepSounds"},
+            at = @At(value = "INVOKE",
+                    target = "Ljava/util/Optional;ifPresent(Ljava/util/function/Consumer;)V"),
+            require = 2)
+    private void ankerstone$playStep(
+            Optional<Holder<SoundEvent>> step,
+            Consumer<Holder<SoundEvent>> consumer,
+            Operation<Void> original,
+            @Local(argsOnly = true, ordinal = 0) BlockState state,
+            @Local BlockSoundSet sounds) {
+
+        if (!Footsteps.playCustomStep(
+                (Entity) (Object) this, state, sounds, 0.15F, 1.0F)) {
+            original.call(step, consumer);
+        }
     }
 
-    @WrapOperation(method = { "playStepSound", "playCombinationStepSounds",
-            "playMuffledStepSound" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"), require = 3)
-    private void ankerstone$layerIron(
-            Entity entity, SoundEvent step, float volume, float pitch,
+    @WrapOperation(
+            method = "playMuffledStepSound",
+            at = @At(value = "INVOKE",
+                    target = "Ljava/util/Optional;ifPresent(Ljava/util/function/Consumer;)V"),
+            require = 1)
+    private void ankerstone$playMuffledStep(
+            Optional<Holder<SoundEvent>> step,
+            Consumer<Holder<SoundEvent>> consumer,
             Operation<Void> original,
-            @Local(argsOnly = true, ordinal = 0) BlockState state) {
-        original.call(entity, step, volume, pitch);
+            @Local(argsOnly = true, ordinal = 0) BlockState state,
+            @Local BlockSoundSet sounds) {
 
-        if (!Footsteps.shouldLayerIron(state, step)) {
-            original.call(entity, step, volume, pitch);
-            return;
+        if (!Footsteps.playCustomStep(
+                (Entity) (Object) this, state, sounds, 0.05F, 0.80F)) {
+            original.call(step, consumer);
         }
-
-        original.call(entity, step, volume * 0.65F, pitch * 0.80F);
-        original.call(entity, SoundType.IRON.getStepSound(),
-                volume * 0.35F, pitch * 0.80F);
     }
 }

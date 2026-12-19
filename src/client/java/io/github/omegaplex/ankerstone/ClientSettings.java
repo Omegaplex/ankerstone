@@ -5,7 +5,10 @@ import java.nio.file.Path;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.WritableRegistry;
 import io.github.omegaplex.ankerstone.render.arc.PrimedArcRenderer;
 
 public class ClientSettings implements ClientModInitializer {
@@ -24,9 +27,11 @@ public class ClientSettings implements ClientModInitializer {
         }
         applyParticles();
         BreachParticle.initialize();
-        BlockEntityRendererRegistry.register(
-                ModBlockEntities.PRIMED_ANKERSTONE,
-                context -> new PrimedArcRenderer(context.blockModelResolver()));
+  BlockEntityRenderers.register(
+        (WritableRegistry<BlockEntityRendererProvider<?, ?>>)
+                BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+        ModBlockEntities.PRIMED_ANKERSTONE,
+        context -> new PrimedArcRenderer(context.blockModelResolver()));
     }
 
     static ClientPreferences preferences() {

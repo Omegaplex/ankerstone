@@ -9,7 +9,8 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 
@@ -68,23 +69,25 @@ final class SettingsScreen extends Screen {
                                 .build());
                 layout.arrangeElements();
                 layout.visitWidgets(this::addRenderableWidget);
-                addRenderableOnly((graphics, mouseX, mouseY, partialTick) -> {
-                        int iconSize = 16;
-                        int gap = 6;
-                        int titleWidth = font.width(title);
-                        int left = (width - iconSize - gap - titleWidth) / 2;
-                        int frame = (int) (((System.nanoTime() - animationStart)
-                                        / 200_000_000L) % 24);
+        }
 
-                        graphics.blit(RenderPipelines.GUI_TEXTURED, HEADER_ICON,
-                                        left, 20 + (font.lineHeight - iconSize) / 2,
-                                        0.0F, frame * 16.0F,
-                                        iconSize, iconSize,
-                                        16, 16,
-                                        16, 384);
-                        graphics.text(font, title,
-                                        left + iconSize + gap, 20, 0xFFFFFFFF);
-                });
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+                super.extractRenderState(graphics);
+
+                int iconSize = 16;
+                int gap = 6;
+                int titleWidth = font.width(title);
+                int left = (width - iconSize - gap - titleWidth) / 2;
+                int frame = (int) (((System.nanoTime() - animationStart)
+                                / 200_000_000L) % 24);
+
+                graphics.blit(GuiPipeline.TEXTURED, HEADER_ICON,
+                                left, 20 + (font.lineHeight - iconSize) / 2,
+                                0.0F, frame * 16.0F,
+                                iconSize, iconSize, 16, 16, 16, 384);
+                graphics.text(font, title,
+                                left + iconSize + gap, 20, 0xFFFFFFFF);
         }
 
         private void saveAndClose() {
